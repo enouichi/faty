@@ -1158,6 +1158,20 @@ const swimmers=[],ripples=[];
 const kitchenCuts={...Object.fromEntries(Object.entries(SPN).map(([k,v])=>[k,v[0]])),lion:'أسد',elephant:'فيل',giraffe:'زرافة',rhino:'وحيد القرن',hippo:'فرس النهر',zebra:'حمار وحشي',bear:'دب'};
 const diningSeats=[];
 function militaryPerson(hostile=false,worker=false){
+  if(hostile){
+    const p=person({shirt:worker?0xeee0bd:0xd6b66d,pants:0xeee0bd,hair:0x252322,skin:0xc9956c,h:1.1,rolled:true});
+    CY(p.userData.up,.22,.30,.4,0xf0e2c2,0,-.12,0,12);
+    CY(p.userData.head,.14,.15,.10,worker?0xeee0bd:0x24608b,0,.12,0,12);
+    if(!worker){
+      for(const side of [-1,1])BX(p.userData.head,.07,.24,.13,0x24608b,side*.13,-.03,-.02);
+      CY(p.userData.up,.16,.22,.10,0xd7aa42,0,.52,0,12);
+      CY(p.userData.aR,.022,.022,1.5,0x8f784f,0,-.18,.10,6);
+      CN(p.userData.aR,.055,.20,0xba8840,0,.66,.10,5);
+      const shield=SP(p.userData.aL,.25,0x24608b,0,-.23,.12,1,1.4,.22);
+      BX(p.userData.aL,.04,.55,.04,0xd7aa42,0,-.23,.18);
+    }
+    return p;
+  }
   const p=person({shirt:worker?0xa18b64:hostile?0x76684c:0x3d6049,pants:hostile?0x514d3e:0x354a38,hair:0x302821,skin:0xc9956c,h:1.1,rolled:worker});
   if(worker){CY(p.userData.head,.25,.27,.08,0xd6b06f,0,.16,0,12);return p}
   SP(p.userData.head,.17,hostile?0x625a43:0x3b4f3c,0,.12,0,1.15,.67,1.05);
@@ -1198,33 +1212,88 @@ function militaryVehicle(kind){
   return g;
 }
 function buildEnemyDistrict(){
-  const clay=SM({color:0xa96e49,roughness:1}),sand=SM({color:0xd5ad74,roughness:1});
-  BX(scene,120,.06,125,sand,-385,.02,-28);
-  for(const x of [-422,-400,-378])for(const z of [-83,-65]){
-    CY(scene,4.5,4.8,4,clay,x,2,z,12);
-    SP(scene,4.6,sand,x,4,z,1,.42,1);
-    BX(scene,1.8,2.6,.12,0x513e30,x,1.3,z+4.65);cc(x,z,4.9);
-    for(const q of [-1,1])BX(scene,.8,.8,.12,0x394d50,x+q*2.5,2.6,z+3.7);
+  const limestone=SM({color:0xc6a572,roughness:1,bumpMap:TX.stone,bumpScale:.035}),clay=SM({color:0xb58b59,roughness:1,bumpMap:TX.plaster,bumpScale:.035}),sand=SM({color:0xbda270,roughness:1});
+  const blue=0x225c83,gold=0xd6a43c,ivory=0xf1dfb1;
+  BX(scene,174,.08,172,sand,-410,.015,-51);
+  function pyramid(x,z,width,height){
+    const g=new THREE.Group();g.name='egypt-pyramid';g.position.set(x,0,z);scene.add(g);
+    const courses=24;
+    for(let i=0;i<courses;i++){
+      const bottom=width*(1-i/courses),top=width*(1-(i+1)/courses);
+      CY(g,top/Math.SQRT2,bottom/Math.SQRT2,height/courses,limestone,0,(i+.5)*height/courses,0,4).rotation.y=Math.PI/4;
+    }
+    CN(g,width*.055,height*.10,gold,0,height*.98,0,4).rotation.y=Math.PI/4;
+    BX(g,2.3,3,.2,0x4e3826,0,1.5,width/2-.8);
+    cb(x,z,width,width);
+  }
+  pyramid(-467,-103,44,32);pyramid(-465,-47,30,22);pyramid(-479,0,20,14);
+  function obelisk(x,z){
+    BX(scene,3,.7,3,limestone,x,.35,z);
+    CY(scene,.65,1,10,limestone,x,5.7,z,4).rotation.y=Math.PI/4;
+    CN(scene,.65,1.5,gold,x,11.45,z,4).rotation.y=Math.PI/4;
+    for(let j=0;j<6;j++)BX(scene,.14,.45,.04,blue,x,2+j*1.2,z+.72);
+    cc(x,z,1.5);
+  }
+  // Temple's central aisle stays open; only the actual walls and columns collide.
+  BX(scene,32,.14,29,limestone,-398,.08,-115);
+  for(const x of [-409,-387]){
+    CY(scene,4.6,5.4,13,limestone,x,6.5,-101,4).rotation.y=Math.PI/4;cb(x,-101,8,8);
+    BX(scene,8,.6,8.2,gold,x,12.8,-101);
+    BX(scene,4.7,4,.08,blue,x,7.2,-96.94);
+    for(let i=0;i<3;i++)BX(scene,.3,2.3,.12,gold,x-1.4+i*1.4,7.2,-96.85);
+  }
+  BX(scene,14,2,3,limestone,-398,11,-101);
+  for(const x of [-410,-386])for(const z of [-113,-123]){
+    CY(scene,1.2,1.4,8,limestone,x,4,z,12);CY(scene,1.9,1.2,1.2,gold,x,8,z,12);
+    for(const y of [1,6.6])CY(scene,1.42,1.42,.35,blue,x,y,z,12);cc(x,z,1.9);
+  }
+  BX(scene,28,1,17,limestone,-398,9,-119);
+  BX(scene,28,9,1.3,limestone,-398,4.5,-128);cb(-398,-128,28,1.3);
+  obelisk(-412,-89);obelisk(-384,-89);
+  // Sphinx silhouettes along the ceremonial approach.
+  for(const x of [-407,-389]){
+    BX(scene,4,.5,8,limestone,x,.25,-82);
+    SP(scene,2,limestone,x,1.6,-82,1,.7,1.6);
+    for(const q of [-1,1])BX(scene,.85,.7,3.4,limestone,x+q*1.1,.85,-79.8);
+    SP(scene,1.2,limestone,x,3.1,-80.8,.9,1.2,.85);
+    BX(scene,2.7,2,.65,blue,x,3.5,-81.6);
+    for(const q of [-1,1])BX(scene,.5,2.3,.8,gold,x+q*1.12,3,-81.2);
+    cb(x,-82,4,8);
+  }
+  for(const x of [-422,-400,-378])for(const z of [-65,-7]){
+    BX(scene,8,4,7,clay,x,2,z);BX(scene,8.5,.4,7.5,ivory,x,4.1,z);cb(x,z,8.5,7.5);
+    for(const side of [-1,1])BX(scene,.35,.7,7.5,clay,x+side*4,4.6,z);
+    BX(scene,1.6,2.5,.12,0x43372b,x,1.25,z+3.55);
+    for(const q of [-1,1])BX(scene,1,.9,.13,blue,x+q*2.5,2.7,z+3.55);
+    CY(scene,.45,.7,1.1,0xaa633b,x+3,.55,z+4.7,10);
   }
   BX(scene,14,5,10,clay,-350,2.5,-80);cb(-350,-80,14,10);
-  for(let x=-357;x<=-343;x+=2)BX(scene,1,.8,1,sand,x,5.4,-75);
-  for(let i=0;i<15;i++){
-    const x=-418+i%5*12,z=-29+Math.floor(i/5)*13;
-    BX(scene,9,.09,9,MAT.wood,x,.06,z);const crop=mkCrop(i%2?'wheat':'corn');crop.position.set(x,.13,z);scene.add(crop);
+  for(let x=-357;x<=-343;x+=2)BX(scene,1,.8,1,ivory,x,5.4,-75);
+  for(let i=0;i<10;i++){
+    const x=-422+i%5*12,z=10+Math.floor(i/5)*13;
+    BX(scene,9,.09,9,MAT.wood,x,.06,z);const crop=mkCrop('wheat');crop.position.set(x,.13,z);scene.add(crop);
   }
   for(const [x,z] of [[-343,-21],[-343,-6]]){
     fencePen(scene,x,z);for(let i=0;i<3;i++){const a=i?mkSheep():mkCow();a.position.set(x-3+i*2,0,z);scene.add(a)}
   }
   for(const x of [-373,-361]){
-    BX(scene,8,.15,4,0x944332,x,3.3,-34);
-    for(const side of [-1,1])CY(scene,.08,.08,3.3,0x67472f,x+side*3.5,1.65,-33,8);
-    BX(scene,6,.12,3,0xba7c49,x,.08,-34);
+    for(let i=0;i<8;i++)BX(scene,1,.15,4,i%2?ivory:blue,x-3.5+i,3.3,-34);
+    for(const side of [-1,1])CY(scene,.1,.1,3.3,gold,x+side*3.5,1.65,-33,8);
+    BX(scene,6,.8,2,clay,x,.4,-34);
+    for(let j=0;j<4;j++)CY(scene,.3,.5,.8,0xa86035,x-2+j*1.3,1.2,-34,10);
   }
-  const title=tag('قرية الهضاب · عمارة طينية وسوق القوافل');title.position.set(-390,8,-70);scene.add(title);
+  function datePalm(x,z){
+    CY(scene,.25,.5,7,0x8b6842,x,3.5,z,9);
+    for(let i=0;i<7;i++){const a=i*Math.PI*2/7;const leaf=SP(scene,1,0x477b36,x+Math.sin(a)*1.5,7,z+Math.cos(a)*1.5,.5,.22,2.4);leaf.rotation.y=a}
+    cc(x,z,.55);
+  }
+  for(const [x,z] of [[-440,-72],[-440,-18],[-430,28],[-355,27],[-335,-60],[-370,-110]])datePalm(x,z);
+  const title=tag('قرية الأهرامات');title.position.set(-398,16,-101);title.scale.set(14,2.8,1);scene.add(title);
   for(let i=0;i<10;i++){const p=militaryPerson(true,true);scene.add(p);frontierView.workers.push(p)}
   const x=RCX(230),w=(RHW(230)+4)*2;
   BX(scene,w,.25,6,MAT.wood,x,0,230);
 }
+
 const battleVisuals={shots:new Set(),impacts:new Set(),pool:[],lastStatus:'',driveAt:0};
 function buildBattleEffects(){
   for(let i=0;i<24;i++){
